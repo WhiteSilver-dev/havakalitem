@@ -1,10 +1,12 @@
 'use strict';
 
+const bugunEmoji = k => seviye(k.simdi.european_aqi).emoji;
+
 // 4. sekme: Seçili il ve Türkiye geneli için özet.
 const Ozet = {
   render(turkiye, d) {
     const kutu = document.getElementById('ozet-icerik');
-    kutu.innerHTML = this.sehirOzeti(d) + this.turkiyeOzeti(turkiye);
+    kutu.innerHTML = this.sehirOzeti(d) + this.favorilerOzeti(turkiye) + this.turkiyeOzeti(turkiye);
 
     kutu.querySelectorAll('[data-plaka]').forEach(el => el.addEventListener('click', () => {
       const il = ILLER.find(i => i.plaka === Number(el.dataset.plaka));
@@ -58,6 +60,59 @@ const Ozet = {
           ${kutucuk('5 günün en iyisi', enIyiGun ? gunAdi(enIyiGun.tarih, bugunTarih) : '–', enIyiGun ? `Ort. ${fmt(enIyiGun.ort)} · ${seviye(enIyiGun.ort).ad}` : '', enIyiGun && seviye(enIyiGun.ort))}
           ${kutucuk('5 günün en kötüsü', enKotuGun ? gunAdi(enKotuGun.tarih, bugunTarih) : '–', enKotuGun ? `Ort. ${fmt(enKotuGun.ort)} · ${seviye(enKotuGun.ort).ad}` : '', enKotuGun && seviye(enKotuGun.ort))}
         </div>
+      </section>`;
+  },
+
+  // Favori illerin yan yana karşılaştırması.
+  favorilerOzeti(turkiye) {
+    const favoriler = Favoriler.liste();
+    if (!favoriler.length) {
+      return `
+        <section class="panel favori-bos">
+          <h2>⭐ Favorilerim</h2>
+          <p class="alt">Henüz favori ilin yok. Harita sekmesinde bir ile tıklayıp <b>☆ Favorilere ekle</b> diyerek
+          en fazla 3 il ekleyebilirsin. Hepsini burada yan yana karşılaştırırsın.</p>
+        </section>`;
+    }
+
+    const kartlar = favoriler.map(p => {
+      const k = turkiye.find(x => x.il.plaka === p);
+      if (!k) return '';
+      const bugun = k.simdi.time.slice(0, 10);
+      const gunler = gunlereAyir(k.saatler);
+      const yarin = gunler[1] ? ortalama(gunler[1].idx.map(i => k.aqi[i])) : null;
+      const v = k.simdi.european_aqi;
+      const s = seviye(v), sy = seviye(yarin);
+      const trend = trendMetni(k.bugunOrt, yarin);
+      const baskin = baskinKirletici(k.simdi);
+      return `
+        <div class="favori-kart tiklanir" data-plaka="${p}" style="--r:${s.renk};--y:${s.yazi}">
+          <div class="favori-kart-ust">
+            <strong>${k.il.ad}</strong>
+            <span class="seviye-hap">${s.emoji} ${s.ad}</span>
+          </div>
+          <div class="favori-kart-deger">${fmt(v)} <small>AQI</small></div>
+          <dl>
+            <div><dt>Bugün en yüksek</dt><dd>${fmt(k.bugunMax)}</dd></div>
+            <div><dt>Yarın ortalama</dt><dd><i class="nokta" style="background:${sy.renk}"></i>${fmt(yarin)} ${trend.ok}</dd></div>
+            <div><dt>Ana kirletici</dt><dd>${baskin ? KIRLETICILER[baskin].kisa : '–'}</dd></div>
+          </dl>
+        </div>`;
+    }).join('');
+
+    // En temiz favoriyi vurgula.
+    const enIyi = favoriler
+      .map(p => turkiye.find(x => x.il.plaka === p))
+      .filter(Boolean)
+      .sort((a, b) => a.simdi.european_aqi - b.simdi.european_aqi)[0];
+    const not = favoriler.length > 1 && enIyi
+      ? `<p class="alt">Favorilerin arasında şu an havası en temiz olan: <b>${enIyi.il.ad}</b> ${bugunEmoji(enIyi)}</p>`
+      : '';
+
+    return `
+      <section class="panel">
+        <div class="panel-baslik"><h2>⭐ Favorilerim</h2>${not}</div>
+        <div class="favori-kartlar">${kartlar}</div>
       </section>`;
   },
 

@@ -10,7 +10,7 @@ havaya göre ne yapman gerektiğini öğrenebilirsin.
 
 | Sekme | İçerik |
 |---|---|
-| 🗺️ **Harita** | 81 il, hava kalitesine göre renkli işaretlerle. "Şu an" ve "Bugünün en kötüsü" görünümleri. Bir ile tıklayınca kirleticiler (PM2.5, PM10, NO₂, O₃, SO₂, CO), DSÖ sınırlarıyla karşılaştırma ve günün saatlik grafiği açılır. |
+| 🗺️ **Harita** | İl sınırlarıyla Türkiye haritası. Renkler iller arasında yumuşak geçişli bir yüzey olarak boyanır. "Şu an" ve "Bugünün en kötüsü" görünümleri var. Bir ile tıklayınca kirleticiler (PM2.5, PM10, NO₂, O₃, SO₂, CO) açılır: her birinin ne olduğu, nereden geldiği, sağlığa etkisi ve DSÖ sınırlarıyla karşılaştırması. En fazla 3 favori il eklenebilir. |
 | 📈 **Tahmin** | Seçili şehir için 4–5 günlük tahmin: gün kartları, kirletici bazında saatlik grafik ve saat saat ısı haritası. |
 | 💡 **Öneriler** | O anki havaya göre pencere, spor, maske, hassas gruplar, ev içi ve ulaşım tavsiyeleri. Önümüzdeki 24 saatin en temiz ve en kirli zaman aralıkları, ana kirleticiye ve çöl tozuna özel uyarılar. |
 | 📋 **Özet** | Şehrin için tek cümlelik özet. Türkiye ortalaması, seviyelere göre il dağılımı, bölge ortalamaları, en temiz ve en kirli 10 il. |
@@ -74,3 +74,4 @@ Değerler ölçüm değil, model tahminidir. Resmi istasyon ölçümleri için
 Öneriler genel bilgilendirme amaçlıdır, tıbbi tavsiye yerine geçmez.
 
 Veri: [Open-Meteo](https://open-meteo.com/) / Copernicus Atmosphere Monitoring Service (CC BY 4.0)
+İl sınırları: [alpers/Turkey-Maps-GeoJSON](https://github.com/alpers/Turkey-Maps-GeoJSON) (Apache-2.0)

@@ -27,9 +27,66 @@ const KIRLETICILER = {
   sulphur_dioxide:  { kisa: 'SO₂',   ad: 'Kükürt dioksit',       dso: 40,   endeks: true,  kaynak: 'Kömürle ısınma ve termik santraller' },
   carbon_monoxide:  { kisa: 'CO',    ad: 'Karbonmonoksit',       dso: 4000, endeks: false, kaynak: 'Soba, şömine ve trafik gibi yanma kaynakları' },
 };
+// Her kirletici için sade dilde açıklama: ne olduğu, nereden geldiği, etkisi ve ne yapılmalı.
+const KIRLETICI_ACIKLAMALARI = {
+  pm2_5: {
+    nedir: 'Havada asılı kalan, 2,5 mikrometreden küçük toz, is ve duman parçacıkları. Saç telinden yaklaşık 30 kat incedir, gözle görülmez. Şehirlerdeki gri pusun ana sebebidir.',
+    kaynaklar: ['Kömür ve odun sobaları (kışın en büyük kaynak)', 'Araç egzozu, özellikle dizel', 'Fabrikalar ve termik santraller', 'Orman ve anız yangınları'],
+    etki: 'O kadar küçüktür ki akciğerlerin en derinine iner, oradan kana karışabilir. Astım, bronşit, kalp krizi ve inme riskini artırır. Sağlık açısından en tehlikeli kirleticidir.',
+    oneri: 'Yüksekse pencereleri kapat, dışarıda FFP2/N95 maske tak. Bez ve cerrahi maskeler bu kadar ince parçacıkları tutamaz.',
+  },
+  pm10: {
+    nedir: '10 mikrometreden küçük, daha kaba toz parçacıkları. PM2.5\'i de içine alır, yani PM10 yüksekse genelde ince toz da yüksektir.',
+    kaynaklar: ['Yol tozu ve inşaat alanları', 'Rüzgârla gelen çöl tozu (Afrika ve Arabistan\'dan)', 'Kömür ve odunla ısınma', 'Taş ocakları ve maden sahaları'],
+    etki: 'Burun ve boğazda tahriş, öksürük, gözlerde kaşıntı yapar. Astımlılarda kriz tetikleyebilir.',
+    oneri: 'Toz kalkan yerlerden uzak dur. Çöl tozu varsa dışarıda maske tak, toz geçene kadar evi az havalandır.',
+  },
+  nitrogen_dioxide: {
+    nedir: 'Kırmızımsı kahverengi, keskin kokulu bir gaz. Motorlarda ve kazanlarda yakıt yüksek sıcaklıkta yanınca oluşur.',
+    kaynaklar: ['Trafik, özellikle dizel araçlar (en büyük kaynak)', 'Doğalgaz kazanları ve santraller', 'Sanayi tesisleri'],
+    etki: 'Solunum yollarını tahriş eder, akciğerlerin enfeksiyonlara direncini düşürür. Uzun vadede çocuklarda astım gelişimiyle ilişkilidir.',
+    oneri: 'Yoğun trafikli caddelerden uzak dur, ara sokaklardan yürü. Sabah ve akşam iş çıkış saatlerinde daha yüksektir.',
+  },
+  ozone: {
+    nedir: 'Yer seviyesinde oluşan ozon gazı. Doğrudan salınmaz; egzoz gazları güneş ışığıyla tepkimeye girince oluşur. Gökyüzündeki ozon tabakası bizi korur ama yerde soluduğumuz ozon zararlıdır.',
+    kaynaklar: ['Güneşli ve sıcak havalarda egzoz gazlarının tepkimesi', 'Yazın öğleden sonra en yüksek seviyeye çıkar', 'Şehirlerden rüzgârla kırsala da taşınır'],
+    etki: 'Göğüste sıkışma, öksürük ve nefes darlığı yapar. Spor yaparken daha fazla solunduğu için etkisi artar.',
+    oneri: 'Dışarıdaki sporu sabah erken saatlere veya akşama kaydır. Öğle sıcağında yoğun efordan kaçın.',
+  },
+  sulphur_dioxide: {
+    nedir: 'Keskin, yanık kibrit kokulu bir gaz. İçinde kükürt bulunan yakıtlar yakılınca ortaya çıkar.',
+    kaynaklar: ['Kalitesiz (kükürtlü) kömürle ısınma', 'Kömürlü termik santraller', 'Fuel-oil kullanan sanayi tesisleri'],
+    etki: 'Göz, burun ve boğazda yanma yapar. Astımlılarda bronşları birkaç dakika içinde daraltabilir.',
+    oneri: 'Sobada kaliteli, sertifikalı kömür kullan. Astımın varsa yüksek olduğu saatlerde dışarı çıkma, ilacını yanında taşı.',
+  },
+  carbon_monoxide: {
+    nedir: 'Renksiz, kokusuz ve tatsız bir gaz. Yakıt tam yanmadığında oluşur. Fark edilmesi çok zordur, bu yüzden "sessiz katil" denir.',
+    kaynaklar: ['İyi yanmayan soba ve şofbenler', 'Araç egzozu', 'Kapalı alanda yakılan mangal ve ızgaralar'],
+    etki: 'Kandaki oksijen taşınmasını engeller. Baş ağrısı, baş dönmesi ve bulantı yapar, kapalı alanda yüksek dozda öldürücüdür. Dış havadaki seviyesi genelde düşüktür, asıl tehlike evin içindedir.',
+    oneri: 'Evde CO dedektörü kullan, sobanın bacasını her kış kontrol ettir. Kapalı alanda mangal yakma.',
+  },
+};
+
 const KIRLETICI_ANAHTARLARI = Object.keys(KIRLETICILER);
 const ENDEKS_KIRLETICILERI = KIRLETICI_ANAHTARLARI.filter(k => KIRLETICILER[k].endeks);
 const altEndeks = k => 'european_aqi_' + k;
+
+// Değere göre seviyeler arasında yumuşak geçişli renk (ısı yüzeyi için). [r, g, b] döner.
+const RENK_DURAKLARI = [
+  [10, [80, 240, 230]], [30, [80, 204, 170]], [50, [240, 230, 65]],
+  [70, [255, 80, 80]], [90, [150, 0, 50]], [110, [125, 33, 129]],
+];
+function yumusakRenk(deger) {
+  const d = RENK_DURAKLARI;
+  if (deger <= d[0][0]) return d[0][1];
+  for (let i = 1; i < d.length; i++) {
+    if (deger <= d[i][0]) {
+      const t = (deger - d[i - 1][0]) / (d[i][0] - d[i - 1][0]);
+      return d[i][1].map((c, j) => Math.round(d[i - 1][1][j] + (c - d[i - 1][1][j]) * t));
+    }
+  }
+  return d[d.length - 1][1];
+}
 
 // ---------- Küçük yardımcılar ----------
 

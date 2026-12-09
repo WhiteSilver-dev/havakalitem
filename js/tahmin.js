@@ -52,6 +52,10 @@ const Tahmin = {
     const secenekler = [['european_aqi', 'AQI'], ...KIRLETICI_ANAHTARLARI.map(k => [k, KIRLETICILER[k].kisa])];
     kutu.innerHTML = secenekler
       .map(([k, ad]) => `<button class="cip${k === this.secim ? ' aktif' : ''}" data-k="${k}">${ad}</button>`).join('');
+    const m = KIRLETICILER[this.secim];
+    document.getElementById('cip-aciklama').innerHTML = this.secim === 'european_aqi'
+      ? '💡 <b>AQI (Hava Kalitesi Endeksi)</b>: Tüm kirleticileri tek bir sayıda özetler. 0–20 iyi, 60 üzeri kötü. Kirleticileri ayrı ayrı görmek için yukarıdan seç.'
+      : `💡 <b>${m.kisa} (${m.ad})</b>: ${KIRLETICI_ACIKLAMALARI[this.secim].nedir} Kesikli kırmızı çizgi, DSÖ'nün önerdiği günlük üst sınır.`;
     kutu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       this.secim = b.dataset.k;
       this.cipler(d);

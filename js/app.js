@@ -31,6 +31,7 @@ const App = {
     Grafik.temaUygula();
     Harita.kur();
     document.getElementById('il-detay').innerHTML = Harita.bosPanel();
+    Favoriler.cubukCiz(null);
     document.getElementById('yenile').addEventListener('click', () => this.yukle(true));
 
     const ilkSekme = location.hash.slice(1);
@@ -94,12 +95,30 @@ const App = {
   // ---------- Şehir seçimi ----------
   sehirSeciciKur() {
     const secici = document.getElementById('sehir-sec');
-    const sirali = [...ILLER].sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
-    secici.innerHTML = sirali.map(i => `<option value="${i.plaka}">${i.ad}</option>`).join('');
     const plaka = Number(Depo.al('havakalitem.il', 34));
     this.durum.seciliIl = ILLER.find(i => i.plaka === plaka) || ILLER.find(i => i.plaka === 34);
-    secici.value = this.durum.seciliIl.plaka;
+    this.sehirSecenekleriniDoldur();
     secici.addEventListener('change', () => this.sehirDegistir(Number(secici.value)));
+  },
+
+  // Favoriler listenin başında ayrı grup olarak gösterilir.
+  sehirSecenekleriniDoldur() {
+    const secici = document.getElementById('sehir-sec');
+    const sirali = [...ILLER].sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+    const secenek = i => `<option value="${i.plaka}">${i.ad}</option>`;
+    const favoriler = Favoriler.liste().map(p => ILLER.find(i => i.plaka === p));
+    secici.innerHTML = favoriler.length
+      ? `<optgroup label="⭐ Favoriler">${favoriler.map(secenek).join('')}</optgroup>`
+        + `<optgroup label="Tüm iller">${sirali.map(secenek).join('')}</optgroup>`
+      : sirali.map(secenek).join('');
+    secici.value = this.durum.seciliIl.plaka;
+  },
+
+  favorilerDegisti() {
+    this.sehirSecenekleriniDoldur();
+    Favoriler.cubukCiz(this.durum.turkiye);
+    Harita.ciz(this.durum.turkiye);
+    if (this.durum.sekme === 'ozet') this.renderAktif();
   },
 
   async sehirDegistir(plaka) {
@@ -164,6 +183,7 @@ const App = {
       const detaySozu = ilDetayGetir(this.durum.seciliIl, zorla);
       this.durum.turkiye = await turkiyeGetir();
       Harita.ciz(this.durum.turkiye);
+      Favoriler.cubukCiz(this.durum.turkiye);
       this.durum.detay = await detaySozu;
       this.mesaj(null);
       this.renderAktif();
