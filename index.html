@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HavaKalitem · Her nefeste bilgi</title>
+  <meta name="description" content="HavaKalitem: Türkiye'nin 81 ili için anlık hava kalitesi haritası, 5 günlük tahmin, sağlık önerileri ve özet. Şehrinin havasından haberdar ol.">
+  <meta name="theme-color" content="#0f8b8d">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌬️</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="ust">
+    <div class="ust-ic">
+      <a class="logo" href="#harita">
+        <span class="logo-ikon">🌬️</span>
+        <span class="logo-metin">
+          <span>Hava<b>Kalitem</b></span>
+          <small class="slogan" id="slogan">Her nefeste bilgi.</small>
+        </span>
+      </a>
+      <div class="ust-kontroller">
+        <label class="sehir-sec">
+          <span>📍 Şehrim</span>
+          <select id="sehir-sec" aria-label="Şehrini seç"></select>
+        </label>
+        <button id="yenile" class="ikon-btn" title="Verileri yenile" aria-label="Verileri yenile">⟳</button>
+        <button id="tema" class="ikon-btn" title="Açık / koyu tema" aria-label="Temayı değiştir">🌙</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sekmeler" id="sekmeler" role="tablist">
+    <div class="sekmeler-ic">
+      <button data-sekme="harita" role="tab" class="aktif"><span class="si">🗺️</span><span>Harita</span></button>
+      <button data-sekme="tahmin" role="tab"><span class="si">📈</span><span>Tahmin</span></button>
+      <button data-sekme="oneriler" role="tab"><span class="si">💡</span><span>Öneriler</span></button>
+      <button data-sekme="ozet" role="tab"><span class="si">📋</span><span>Özet</span></button>
+    </div>
+  </nav>
+
+  <main>
+    <div id="durum" class="durum" hidden></div>
+
+    <!-- 1. Harita -->
+    <section id="sekme-harita" class="sekme aktif" role="tabpanel">
+      <div class="baslik-satir">
+        <div>
+          <h1>Türkiye Hava Kalitesi Haritası</h1>
+          <p class="alt" id="harita-zaman">Yükleniyor…</p>
+        </div>
+        <div class="secim-grup" id="harita-mod">
+          <button data-mod="simdi" class="aktif">Şu an</button>
+          <button data-mod="bugun">Bugünün en kötüsü</button>
+        </div>
+      </div>
+      <div class="harita-duzen">
+        <div class="harita-kutu">
+          <div id="harita"></div>
+          <div class="lejant harita-lejant" id="lejant"></div>
+        </div>
+        <aside class="panel il-detay" id="il-detay"></aside>
+      </div>
+    </section>
+
+    <!-- 2. Tahmin -->
+    <section id="sekme-tahmin" class="sekme" role="tabpanel">
+      <div class="baslik-satir">
+        <div>
+          <h1>5 Günlük Tahmin</h1>
+          <p class="alt" id="tahmin-il"></p>
+        </div>
+      </div>
+      <div class="gun-kartlari" id="gun-kartlari"></div>
+      <div class="panel">
+        <div class="panel-baslik">
+          <h2>Saatlik seyir</h2>
+          <div class="cipler" id="tahmin-cipler"></div>
+        </div>
+        <div class="grafik-kutu"><canvas id="tahmin-grafik"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-baslik"><h2>Saat saat ısı haritası</h2></div>
+        <div id="isi-seridi"></div>
+      </div>
+    </section>
+
+    <!-- 3. Öneriler -->
+    <section id="sekme-oneriler" class="sekme" role="tabpanel">
+      <div class="baslik-satir"><h1>Öneri ve Uyarılar</h1></div>
+      <div id="oneriler-icerik"></div>
+    </section>
+
+    <!-- 4. Özet -->
+    <section id="sekme-ozet" class="sekme" role="tabpanel">
+      <div class="baslik-satir"><h1>Günün Özeti</h1></div>
+      <div id="ozet-icerik"></div>
+    </section>
+  </main>
+
+  <footer class="alt-bilgi">
+    <p class="alt-sloganlar"><strong>HavaKalitem</strong> · Her nefeste bilgi. · Şehrinin havasından haberdar ol. · Havanın ötesini gör.</p>
+    <p id="guncelleme"></p>
+    <p>Veriler: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> /
+      Copernicus CAMS (CC BY 4.0). Değerler model tahminidir. Resmi ölçümler için
+      <a href="https://www.havaizleme.gov.tr/" target="_blank" rel="noopener">Ulusal Hava Kalitesi İzleme Ağı</a>'na bakabilirsin.</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="js/iller.js"></script>
+  <script src="js/aqi.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/grafik.js"></script>
+  <script src="js/harita.js"></script>
+  <script src="js/tahmin.js"></script>
+  <script src="js/oneriler.js"></script>
+  <script src="js/ozet.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
