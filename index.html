@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <header class="ust">
@@ -60,9 +60,27 @@
       </div>
       <div class="favori-cubugu" id="favori-cubugu"></div>
       <div class="harita-duzen">
-        <div class="harita-kutu">
-          <div id="harita"></div>
-          <div class="lejant harita-lejant" id="lejant"></div>
+        <div class="harita-sol">
+          <div class="harita-kutu">
+            <div id="harita"></div>
+            <div class="harita-lejant">
+              <div class="lejant" id="lejant"></div>
+              <div class="ruzgar-lejant" id="ruzgar-lejant" hidden><span data-ikon="ruzgar"></span> Oklar rüzgârın estiği yönü gösterir, uzun ok = kuvvetli rüzgâr</div>
+            </div>
+          </div>
+          <div class="zaman-cubugu" id="zaman-cubugu">
+            <button class="oynat-btn" id="zaman-oynat" type="button"></button>
+            <div class="zaman-orta">
+              <div class="zaman-ust">
+                <strong id="zaman-etiket">Şu an</strong>
+                <button class="zaman-simdi" id="zaman-simdi" type="button" hidden>Şimdiye dön</button>
+                <span class="zaman-ipucu">Kaydır ya da oynat: önümüzdeki 5 gün</span>
+              </div>
+              <input type="range" id="zaman-kaydirici" class="zaman-kaydirici" min="0" max="1" step="1" value="0" aria-label="Tahmin saati">
+              <div class="zaman-gunler" id="zaman-gunler"></div>
+            </div>
+            <button class="cip ruzgar-btn" id="ruzgar-btn" type="button" title="Rüzgâr oklarını aç / kapat"><span data-ikon="ruzgar"></span> Rüzgâr</button>
+          </div>
         </div>
         <aside class="panel il-detay" id="il-detay"></aside>
       </div>
@@ -114,17 +132,17 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script src="js/iller.js?v=4"></script>
-  <script src="js/il-sinirlari.js?v=4"></script>
-  <script src="js/ikonlar.js?v=4"></script>
-  <script src="js/aqi.js?v=4"></script>
-  <script src="js/api.js?v=4"></script>
-  <script src="js/grafik.js?v=4"></script>
-  <script src="js/favoriler.js?v=4"></script>
-  <script src="js/harita.js?v=4"></script>
-  <script src="js/tahmin.js?v=4"></script>
-  <script src="js/oneriler.js?v=4"></script>
-  <script src="js/ozet.js?v=4"></script>
-  <script src="js/app.js?v=4"></script>
+  <script src="js/iller.js?v=5"></script>
+  <script src="js/il-sinirlari.js?v=5"></script>
+  <script src="js/ikonlar.js?v=5"></script>
+  <script src="js/aqi.js?v=5"></script>
+  <script src="js/api.js?v=5"></script>
+  <script src="js/grafik.js?v=5"></script>
+  <script src="js/favoriler.js?v=5"></script>
+  <script src="js/harita.js?v=5"></script>
+  <script src="js/tahmin.js?v=5"></script>
+  <script src="js/oneriler.js?v=5"></script>
+  <script src="js/ozet.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

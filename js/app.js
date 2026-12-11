@@ -15,7 +15,7 @@ const SLOGANLAR = ['Her nefeste bilgi.', 'Şehrinin havasından haberdar ol.', '
 const YENILEME_ARALIGI = 30 * 60 * 1000;
 
 const App = {
-  durum: { turkiye: null, detay: null, seciliIl: null, sekme: 'harita' },
+  durum: { turkiye: null, ruzgar: null, detay: null, seciliIl: null, sekme: 'harita' },
 
   init() {
     this.sloganDondur();
@@ -85,6 +85,7 @@ const App = {
     if (!window.Chart) return;
     Grafik.temaUygula();
     Harita.karoAyarla();
+    Harita.ruzgar?.ciz();
     if (Harita.seciliPlaka) {
       const d = detayOnbellegi.get(Harita.seciliPlaka);
       if (d) Harita.miniGrafik(d.veri);
@@ -182,7 +183,9 @@ const App = {
     try {
       const detaySozu = ilDetayGetir(this.durum.seciliIl, zorla);
       this.durum.turkiye = await turkiyeGetir();
+      Harita.kaydiriciKur(this.durum.turkiye);
       Harita.ciz(this.durum.turkiye);
+      this.ruzgarYukle();
       Favoriler.cubukCiz(this.durum.turkiye);
       this.durum.detay = await detaySozu;
       this.mesaj(null);
@@ -205,6 +208,16 @@ const App = {
       this.mesaj('hata', `Veriler alınamadı: ${e.message}`, true);
     } finally {
       buton.classList.remove('donuyor');
+    }
+  },
+
+  // Rüzgâr ayrı bir API'den gelir; alınamazsa site normal çalışmaya devam eder.
+  async ruzgarYukle() {
+    try {
+      this.durum.ruzgar = await ruzgarGetir();
+      Harita.ruzgar?.ciz();
+    } catch (e) {
+      console.warn('Rüzgâr verisi alınamadı:', e.message);
     }
   },
 

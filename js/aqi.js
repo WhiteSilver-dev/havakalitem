@@ -72,10 +72,9 @@ const ENDEKS_KIRLETICILERI = KIRLETICI_ANAHTARLARI.filter(k => KIRLETICILER[k].e
 const altEndeks = k => 'european_aqi_' + k;
 
 // Değere göre seviyeler arasında yumuşak geçişli renk (ısı yüzeyi için). [r, g, b] döner.
-const RENK_DURAKLARI = [
-  [10, [80, 240, 230]], [30, [80, 204, 170]], [50, [240, 230, 65]],
-  [70, [255, 80, 80]], [90, [150, 0, 50]], [110, [125, 33, 129]],
-];
+// Durak renkleri SEVIYELER tablosundan gelir, böylece palet tek yerden yönetilir.
+const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const RENK_DURAKLARI = SEVIYELER.map((s, i) => [10 + i * 20, hexRgb(s.renk)]);
 function yumusakRenk(deger) {
   const d = RENK_DURAKLARI;
   if (deger <= d[0][0]) return d[0][1];

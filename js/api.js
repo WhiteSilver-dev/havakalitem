@@ -48,6 +48,24 @@ async function turkiyeGetir() {
   });
 }
 
+// 81 ilin 5 günlük saatlik rüzgârı (hız km/sa, geldiği yön derece). Hava tahmini API'sinden.
+async function ruzgarGetir() {
+  const veri = await jsonGetir('https://api.open-meteo.com/v1/forecast?' + [
+    `latitude=${ILLER.map(i => i.lat).join(',')}`,
+    `longitude=${ILLER.map(i => i.lon).join(',')}`,
+    'hourly=wind_speed_10m,wind_direction_10m',
+    'forecast_days=5',
+    `timezone=${SAAT_DILIMI}`,
+  ].join('&'));
+  const liste = Array.isArray(veri) ? veri : [veri];
+  // Zamanı anahtar yaparak hava kalitesi saatleriyle eşleştirilebilir hale getir.
+  const zamanIndeks = new Map(liste[0].hourly.time.map((z, i) => [z, i]));
+  return {
+    zamanIndeks,
+    iller: liste.map((x, i) => ({ il: ILLER[i], hiz: x.hourly.wind_speed_10m, yon: x.hourly.wind_direction_10m })),
+  };
+}
+
 const detayOnbellegi = new Map();
 const ONBELLEK_SURESI = 10 * 60 * 1000;
 

@@ -81,19 +81,7 @@ const IsiKatmani = window.L && L.Layer.extend({
 
     // 2) Türkiye sınırlarıyla kırp ve ızgarayı yumuşatarak büyüt.
     ctx.save();
-    ctx.beginPath();
-    for (const f of IL_SINIRLARI.features) {
-      for (const poligon of f.geometry.coordinates) {
-        for (const halka of poligon) {
-          halka.forEach(([lon, lat], j) => {
-            const p = harita.latLngToContainerPoint([lat, lon]);
-            if (j === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
-          });
-          ctx.closePath();
-        }
-      }
-    }
-    ctx.clip('evenodd');
+    ctx.clip(turkiyeYolu(harita), 'evenodd');
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
     ctx.globalAlpha = 0.82;
@@ -102,6 +90,126 @@ const IsiKatmani = window.L && L.Layer.extend({
     tuval.style.opacity = 1;
   },
 });
+
+// Türkiye sınırlarının ekrandaki yolu (kırpma ve "nokta içeride mi" testi için).
+function turkiyeYolu(harita) {
+  const yol = new Path2D();
+  for (const f of IL_SINIRLARI.features) {
+    for (const poligon of f.geometry.coordinates) {
+      for (const halka of poligon) {
+        halka.forEach(([lon, lat], j) => {
+          const p = harita.latLngToContainerPoint([lat, lon]);
+          if (j === 0) yol.moveTo(p.x, p.y); else yol.lineTo(p.x, p.y);
+        });
+        yol.closePath();
+      }
+    }
+  }
+  return yol;
+}
+
+// Rüzgâr okları: 81 ilin rüzgârı düzenli bir ızgaraya yayılır, her noktaya
+// rüzgârın gittiği yönü gösteren bir ok çizilir. Ok uzunluğu ve kalınlığı hızla artar.
+const RuzgarKatmani = window.L && L.Layer.extend({
+  initialize(noktalarFn) {
+    this.noktalarFn = noktalarFn;
+  },
+
+  onAdd(harita) {
+    this._harita = harita;
+    this._tuval = L.DomUtil.create('canvas', 'ruzgar-tuvali');
+    harita.getPane('ruzgarPane').appendChild(this._tuval);
+    harita.on('moveend zoomend resize', this.ciz, this);
+    harita.on('zoomstart', this._gizle, this);
+    this.ciz();
+  },
+
+  onRemove(harita) {
+    L.DomUtil.remove(this._tuval);
+    harita.off('moveend zoomend resize', this.ciz, this);
+    harita.off('zoomstart', this._gizle, this);
+  },
+
+  _gizle() {
+    if (this._tuval) this._tuval.style.opacity = 0;
+  },
+
+  ciz() {
+    const harita = this._harita;
+    if (!harita) return;
+    const tuval = this._tuval;
+    const boyut = harita.getSize();
+    const oran = window.devicePixelRatio || 1;
+    L.DomUtil.setPosition(tuval, harita.containerPointToLayerPoint([0, 0]));
+    tuval.width = boyut.x * oran;
+    tuval.height = boyut.y * oran;
+    tuval.style.width = boyut.x + 'px';
+    tuval.style.height = boyut.y + 'px';
+    const ctx = tuval.getContext('2d');
+    ctx.setTransform(oran, 0, 0, oran, 0, 0);
+    ctx.clearRect(0, 0, boyut.x, boyut.y);
+
+    // Rüzgârı doğu (u) ve kuzey (v) bileşenlerine ayır: yön "geldiği" yön olduğu için ters çevrilir.
+    const noktalar = this.noktalarFn()
+      .filter(n => n.hiz != null && n.yon != null)
+      .map(n => {
+        const r = n.yon * Math.PI / 180;
+        return { p: harita.latLngToContainerPoint([n.lat, n.lon]), u: -Math.sin(r) * n.hiz, v: -Math.cos(r) * n.hiz };
+      });
+    if (!noktalar.length) { tuval.style.opacity = 1; return; }
+
+    const yol = turkiyeYolu(harita);
+    const koyu = document.documentElement.dataset.temaEtkin === 'koyu';
+    const ARALIK = boyut.x < 500 ? 44 : 56;
+
+    for (let y = ARALIK / 2; y < boyut.y; y += ARALIK) {
+      for (let x = ARALIK / 2; x < boyut.x; x += ARALIK) {
+        if (!ctx.isPointInPath(yol, x * oran, y * oran, 'evenodd')) continue;
+        let pu = 0, pv = 0, payda = 0;
+        for (const n of noktalar) {
+          const dx = n.p.x - x, dy = n.p.y - y;
+          const w = 1 / (dx * dx + dy * dy + 1);
+          pu += w * n.u; pv += w * n.v; payda += w;
+        }
+        const u = pu / payda, v = pv / payda;
+        const hiz = Math.hypot(u, v);
+        if (hiz < 1) continue;
+        this._ok(ctx, x, y, u / hiz, -v / hiz, hiz, koyu);
+      }
+    }
+    tuval.style.opacity = 1;
+  },
+
+  // (dx, dy): ekrandaki birim yön. Ok merkezde durur.
+  _ok(ctx, x, y, dx, dy, hiz, koyu) {
+    const uzunluk = 12 + Math.min(hiz, 40) / 40 * 18;
+    const kalinlik = 1.4 + Math.min(hiz, 40) / 40 * 1.4;
+    const bx = x - dx * uzunluk / 2, by = y - dy * uzunluk / 2;
+    const ux = x + dx * uzunluk / 2, uy = y + dy * uzunluk / 2;
+    const bas = 4 + kalinlik;
+    const ciz = () => {
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.lineTo(ux, uy);
+      ctx.moveTo(ux - dx * bas - dy * bas * 0.7, uy - dy * bas + dx * bas * 0.7);
+      ctx.lineTo(ux, uy);
+      ctx.lineTo(ux - dx * bas + dy * bas * 0.7, uy - dy * bas - dx * bas * 0.7);
+      ctx.stroke();
+    };
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    // Önce kontrast için geniş bir hale, sonra okun kendisi.
+    ctx.strokeStyle = koyu ? 'rgba(11, 17, 32, .55)' : 'rgba(255, 255, 255, .75)';
+    ctx.lineWidth = kalinlik + 2.5;
+    ciz();
+    ctx.strokeStyle = koyu ? 'rgba(255, 255, 255, .92)' : 'rgba(15, 23, 42, .82)';
+    ctx.lineWidth = kalinlik;
+    ciz();
+  },
+});
+
+const YONLER = ['kuzeyden', 'kuzeydoğudan', 'doğudan', 'güneydoğudan', 'güneyden', 'güneybatıdan', 'batıdan', 'kuzeybatıdan'];
+const yonAdi = derece => YONLER[Math.round(derece / 45) % 8];
 
 // 1. sekme: Türkiye haritası ve il detay paneli.
 const Harita = {
@@ -112,11 +220,16 @@ const Harita = {
   sinirlar: null,
   mod: 'simdi',
   seciliPlaka: null,
+  ruzgar: null,
+  zamanIdx: null,     // null: şu an; sayı: zaman kaydırıcısında seçilen saatin indeksi
+  oynatici: null,
 
   kur() {
     this.harita = L.map('harita', { minZoom: 4, maxZoom: 11, zoomSnap: 0.25 });
     this.harita.createPane('isiPane').style.zIndex = 350;
     this.harita.createPane('sinirPane').style.zIndex = 420;
+    this.harita.createPane('ruzgarPane').style.zIndex = 430;
+    this.harita.getPane('ruzgarPane').style.pointerEvents = 'none';
     this.turkiyeyeOdakla();
     this.karoAyarla();
 
@@ -124,7 +237,10 @@ const Harita = {
       .map(k => ({ lat: k.il.lat, lon: k.il.lon, deger: this.deger(k) })));
     this.isi.addTo(this.harita);
     this.sinirlariKur();
+    this.ruzgar = new RuzgarKatmani(() => this.ruzgarNoktalari());
+    if (Depo.al('havakalitem.ruzgar', '1') === '1') this.ruzgar.addTo(this.harita);
     this.katman = L.layerGroup().addTo(this.harita);
+    this.zamanKontrolleriniKur();
 
     let zamanlayici;
     window.addEventListener('resize', () => {
@@ -139,6 +255,7 @@ const Harita = {
     const butonlar = document.querySelectorAll('#harita-mod button');
     butonlar.forEach(b => b.addEventListener('click', () => {
       this.mod = b.dataset.mod;
+      if (this.mod === 'bugun') { this.durdur(); this.zamanIdx = null; this.kaydiriciGuncelle(); }
       butonlar.forEach(x => x.classList.toggle('aktif', x === b));
       this.ciz(App.durum.turkiye);
       Favoriler.cubukCiz(App.durum.turkiye);
@@ -159,7 +276,7 @@ const Harita = {
           const k = App.durum.turkiye?.find(x => x.il.plaka === il.plaka);
           const v = k ? this.deger(k) : null;
           const s = seviye(v);
-          return `<strong>${il.ad}</strong><br><span class="ik-satir">${ikon(s.ikon)} ${s.ad} · ${fmt(v)}</span>`;
+          return `<strong>${il.ad}</strong><br><span class="ik-satir">${ikon(s.ikon)} ${s.ad} · ${fmt(v)}</span>${this.ruzgarMetni(il.plaka)}`;
         }, { sticky: true, direction: 'top', offset: [0, -8] });
       },
     }).addTo(this.harita);
@@ -197,16 +314,157 @@ const Harita = {
   },
 
   deger(k) {
-    return this.mod === 'simdi' ? k.simdi.european_aqi : k.bugunMax;
+    if (this.mod === 'bugun') return k.bugunMax;
+    return this.zamanIdx == null ? k.simdi.european_aqi : k.aqi[this.zamanIdx];
+  },
+
+  // Seçili saatin zaman metni (örn. 2026-12-12T15:00).
+  seciliZaman(turkiye) {
+    return this.zamanIdx == null ? turkiye[0].simdi.time : turkiye[0].saatler[this.zamanIdx];
+  },
+
+  // ---------- Rüzgâr ----------
+  ruzgarNoktalari() {
+    const r = App.durum.ruzgar, t = App.durum.turkiye;
+    if (!r || !t) return [];
+    const zaman = this.zamanIdx == null ? t[0].simdi.time : t[0].saatler[this.zamanIdx];
+    // Rüzgâr saatlik geldiği için anlık zamanı saat başına yuvarla.
+    const i = r.zamanIndeks.get(zaman.slice(0, 13) + ':00');
+    if (i == null) return [];
+    return r.iller.map(x => ({ lat: x.il.lat, lon: x.il.lon, hiz: x.hiz[i], yon: x.yon[i] }));
+  },
+
+  ruzgarMetni(plaka) {
+    const n = this.ruzgarNoktalari().find((_, i) => ILLER[i].plaka === plaka);
+    if (!n || n.hiz == null) return '';
+    return `<br><span class="ik-satir ruzgar-satir">${ikon('ruzgar')} Rüzgâr ${yonAdi(n.yon)} ${fmt(n.hiz)} km/sa</span>`;
+  },
+
+  ruzgarAcKapa() {
+    const acik = this.harita.hasLayer(this.ruzgar);
+    if (acik) this.harita.removeLayer(this.ruzgar); else this.ruzgar.addTo(this.harita);
+    Depo.yaz('havakalitem.ruzgar', acik ? '0' : '1');
+    document.getElementById('ruzgar-btn').classList.toggle('aktif', !acik);
+    document.getElementById('ruzgar-lejant').hidden = acik;
+  },
+
+  // ---------- Zaman kaydırıcısı ----------
+  zamanKontrolleriniKur() {
+    const kaydirici = document.getElementById('zaman-kaydirici');
+    kaydirici.addEventListener('input', () => {
+      this.durdur();
+      this.zamanSec(Number(kaydirici.value));
+    });
+    document.getElementById('zaman-oynat').addEventListener('click', () => (this.oynatici ? this.durdur() : this.oynat()));
+    document.getElementById('zaman-simdi').addEventListener('click', () => { this.durdur(); this.zamanSec(null); });
+    const ruzgarBtn = document.getElementById('ruzgar-btn');
+    ruzgarBtn.classList.toggle('aktif', this.harita.hasLayer(this.ruzgar));
+    document.getElementById('ruzgar-lejant').hidden = !this.harita.hasLayer(this.ruzgar);
+    ruzgarBtn.addEventListener('click', () => this.ruzgarAcKapa());
+    this.oynatButonu(false);
+  },
+
+  // Veri gelince kaydırıcının sınırlarını, gün işaretlerini ve renk şeridini hazırlar.
+  kaydiriciKur(turkiye) {
+    const zamanlar = turkiye[0].saatler;
+    this.zamanBas = simdiIndeksi(zamanlar, turkiye[0].simdi.time);
+    let son = zamanlar.length - 1;
+    while (son > this.zamanBas && turkiye.some(k => k.aqi[son] == null)) son--;
+    this.zamanSon = son;
+    if (this.zamanIdx != null && (this.zamanIdx <= this.zamanBas || this.zamanIdx > son)) this.zamanIdx = null;
+
+    const kaydirici = document.getElementById('zaman-kaydirici');
+    kaydirici.min = this.zamanBas;
+    kaydirici.max = son;
+
+    // Şerit: her saatin Türkiye ortalaması rengiyle boyanır, nerede kirlilik arttığı bir bakışta görünür.
+    const toplam = son - this.zamanBas || 1;
+    const duraklar = [];
+    for (let i = this.zamanBas; i <= son; i++) {
+      const ort = ortalama(turkiye.map(k => k.aqi[i]));
+      duraklar.push(`${seviye(ort).renk} ${((i - this.zamanBas) / toplam * 100).toFixed(2)}%`);
+    }
+    kaydirici.style.setProperty('--serit', `linear-gradient(90deg, ${duraklar.join(', ')})`);
+
+    // Gün etiketleri: her gece yarısında bir çizgi ve günün kısa adı.
+    const bugun = turkiye[0].simdi.time.slice(0, 10);
+    const etiketler = [];
+    for (let i = this.zamanBas + 1; i <= son; i++) {
+      if (zamanlar[i].endsWith('T00:00')) {
+        const yuzde = (i - this.zamanBas) / toplam * 100;
+        etiketler.push(`<span style="left:${yuzde}%">${gunAdi(zamanlar[i].slice(0, 10), bugun)}</span>`);
+      }
+    }
+    document.getElementById('zaman-gunler').innerHTML = etiketler.join('');
+    this.kaydiriciGuncelle();
+  },
+
+  kaydiriciGuncelle() {
+    const t = App.durum.turkiye;
+    if (!t) return;
+    const kaydirici = document.getElementById('zaman-kaydirici');
+    kaydirici.value = this.zamanIdx ?? this.zamanBas;
+    const z = this.seciliZaman(t);
+    const bugun = t[0].simdi.time.slice(0, 10);
+    document.getElementById('zaman-etiket').textContent = this.zamanIdx == null
+      ? `Şu an · ${saatYaz(z)}`
+      : `${gunAdi(z.slice(0, 10), bugun)} ${saatYaz(z)}`;
+    document.getElementById('zaman-simdi').hidden = this.zamanIdx == null;
+    document.getElementById('zaman-cubugu').classList.toggle('pasif', this.mod === 'bugun');
+  },
+
+  zamanSec(idx) {
+    if (idx != null && idx <= this.zamanBas) idx = null;
+    this.zamanIdx = idx;
+    if (this.mod !== 'simdi') {
+      this.mod = 'simdi';
+      document.querySelectorAll('#harita-mod button').forEach(b => b.classList.toggle('aktif', b.dataset.mod === 'simdi'));
+    }
+    this.kaydiriciGuncelle();
+    // Kaydırırken çok sık çizim yapmamak için kareye bir kez çiz.
+    if (this._kare) return;
+    this._kare = requestAnimationFrame(() => {
+      this._kare = null;
+      this.ciz(App.durum.turkiye);
+      Favoriler.cubukCiz(App.durum.turkiye);
+    });
+  },
+
+  oynat() {
+    if (!App.durum.turkiye) return;
+    if (this.zamanIdx == null || this.zamanIdx >= this.zamanSon) this.zamanSec(this.zamanBas + 1);
+    this.oynatButonu(true);
+    this.oynatici = setInterval(() => {
+      const sonraki = (this.zamanIdx ?? this.zamanBas) + 1;
+      if (sonraki > this.zamanSon) { this.durdur(); return; }
+      this.zamanSec(sonraki);
+    }, 280);
+  },
+
+  durdur() {
+    clearInterval(this.oynatici);
+    this.oynatici = null;
+    this.oynatButonu(false);
+  },
+
+  oynatButonu(oynuyor) {
+    const b = document.getElementById('zaman-oynat');
+    b.innerHTML = ikon(oynuyor ? 'duraklat' : 'oynat', 'dolu-ikon');
+    b.setAttribute('aria-label', oynuyor ? 'Duraklat' : 'Oynat');
+    b.title = oynuyor ? 'Duraklat' : '5 günü oynat';
   },
 
   ciz(turkiye) {
     if (!this.katman || !turkiye) return;
     this.katman.clearLayers();
     this.isi.ciz();
-    const z = turkiye[0].simdi.time;
+    this.ruzgar?.ciz();
+    const z = this.seciliZaman(turkiye);
+    const bugunTarih = turkiye[0].simdi.time.slice(0, 10);
     document.getElementById('harita-zaman').textContent = this.mod === 'simdi'
-      ? `Saat ${saatYaz(z)} itibarıyla · 81 il`
+      ? (this.zamanIdx == null
+        ? `Saat ${saatYaz(z)} itibarıyla · 81 il`
+        : `Tahmin: ${gunAdi(z.slice(0, 10), bugunTarih)} ${saatYaz(z)} · 81 il`)
       : `${kisaTarih(z.slice(0, 10))} günü boyunca beklenen en yüksek değer · 81 il`;
 
     const favoriler = Favoriler.liste();
@@ -222,7 +480,7 @@ const Harita = {
         iconAnchor: [15, 15],
       });
       L.marker([k.il.lat, k.il.lon], { icon: isaretIkonu, riseOnHover: true, alt: `${k.il.ad}: ${s.ad}` })
-        .bindTooltip(`<strong>${k.il.ad}</strong><br><span class="ik-satir">${ikon(s.ikon)} ${s.ad} · ${fmt(v)}</span>`, { direction: 'top', offset: [0, -14] })
+        .bindTooltip(() => `<strong>${k.il.ad}</strong><br><span class="ik-satir">${ikon(s.ikon)} ${s.ad} · ${fmt(v)}</span>${this.ruzgarMetni(k.il.plaka)}`, { direction: 'top', offset: [0, -14] })
         .on('click', () => this.detayGoster(k.il))
         .addTo(this.katman);
     }
