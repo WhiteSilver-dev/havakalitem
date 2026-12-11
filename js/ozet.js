@@ -1,6 +1,6 @@
 'use strict';
 
-const bugunEmoji = k => seviye(k.simdi.european_aqi).emoji;
+const bugunIkon = k => ikon(seviye(k.simdi.european_aqi).ikon);
 
 // 4. sekme: Seçili il ve Türkiye geneli için özet.
 const Ozet = {
@@ -49,8 +49,8 @@ const Ozet = {
     return `
       <section class="panel sehir-ozet">
         <div class="panel-baslik">
-          <h2>📍 ${il.ad}</h2>
-          <span class="seviye-hap" style="--r:${s.renk};--y:${s.yazi}">${s.emoji} Şu an ${s.ad} · ${fmt(simdi.european_aqi)}</span>
+          <h2 class="ik-baslik">${ikon('konum')} ${il.ad}</h2>
+          <span class="seviye-hap" style="--r:${s.renk};--y:${s.yazi}">${ikon(s.ikon)} Şu an ${s.ad} · ${fmt(simdi.european_aqi)}</span>
         </div>
         <p class="ozet-cumle">${cumle}</p>
         <div class="kutucuklar">
@@ -69,8 +69,8 @@ const Ozet = {
     if (!favoriler.length) {
       return `
         <section class="panel favori-bos">
-          <h2>⭐ Favorilerim</h2>
-          <p class="alt">Henüz favori ilin yok. Harita sekmesinde bir ile tıklayıp <b>☆ Favorilere ekle</b> diyerek
+          <h2 class="ik-baslik">${ikon('yildiz', 'dolu')} Favorilerim</h2>
+          <p class="alt">Henüz favori ilin yok. Harita sekmesinde bir ile tıklayıp <b>Favorilere ekle</b> diyerek
           en fazla 3 il ekleyebilirsin. Hepsini burada yan yana karşılaştırırsın.</p>
         </section>`;
     }
@@ -89,7 +89,7 @@ const Ozet = {
         <div class="favori-kart tiklanir" data-plaka="${p}" style="--r:${s.renk};--y:${s.yazi}">
           <div class="favori-kart-ust">
             <strong>${k.il.ad}</strong>
-            <span class="seviye-hap">${s.emoji} ${s.ad}</span>
+            <span class="seviye-hap">${ikon(s.ikon)} ${s.ad}</span>
           </div>
           <div class="favori-kart-deger">${fmt(v)} <small>AQI</small></div>
           <dl>
@@ -106,12 +106,12 @@ const Ozet = {
       .filter(Boolean)
       .sort((a, b) => a.simdi.european_aqi - b.simdi.european_aqi)[0];
     const not = favoriler.length > 1 && enIyi
-      ? `<p class="alt">Favorilerin arasında şu an havası en temiz olan: <b>${enIyi.il.ad}</b> ${bugunEmoji(enIyi)}</p>`
+      ? `<p class="alt">Favorilerin arasında şu an havası en temiz olan: <b>${enIyi.il.ad}</b> ${bugunIkon(enIyi)}</p>`
       : '';
 
     return `
       <section class="panel">
-        <div class="panel-baslik"><h2>⭐ Favorilerim</h2>${not}</div>
+        <div class="panel-baslik"><h2 class="ik-baslik">${ikon('yildiz', 'dolu')} Favorilerim</h2>${not}</div>
         <div class="favori-kartlar">${kartlar}</div>
       </section>`;
   },
@@ -158,7 +158,7 @@ const Ozet = {
     }).join('');
 
     return `
-      <h2 class="bolum-baslik">🇹🇷 Türkiye geneli <small class="alt">· Saat ${saatYaz(turkiye[0].simdi.time)}</small></h2>
+      <h2 class="bolum-baslik ik-baslik">${ikon('bayrak')} Türkiye geneli <small class="alt">· Saat ${saatYaz(turkiye[0].simdi.time)}</small></h2>
       <div class="kutucuklar dortlu">
         <div class="kutucuk"><div class="alt">Türkiye ortalaması</div><div class="kutucuk-deger"><i class="nokta" style="background:${so.renk}"></i>${fmt(ort)}</div><div class="alt kucuk-yazi">${so.ad}</div></div>
         <div class="kutucuk"><div class="alt">Havası kötü olan il</div><div class="kutucuk-deger">${kotuSayisi} <small>/ ${gecerliler.length}</small></div><div class="alt kucuk-yazi">AQI 60'ın üzerinde</div></div>
@@ -185,11 +185,11 @@ const Ozet = {
 
       <div class="iki-sutun">
         <div class="panel">
-          <h3>🌿 En temiz 10 il</h3>
+          <h3 class="ik-baslik">${ikon('yaprak')} En temiz 10 il</h3>
           <ol class="il-listesi">${liste(sirali.slice(0, 10))}</ol>
         </div>
         <div class="panel">
-          <h3>🏭 En kirli 10 il</h3>
+          <h3 class="ik-baslik">${ikon('fabrika')} En kirli 10 il</h3>
           <ol class="il-listesi">${liste(sirali.slice(-10).reverse())}</ol>
         </div>
       </div>`;

@@ -44,6 +44,7 @@ python -m http.server
 ├── css/style.css     Tasarım, açık/koyu tema, mobil uyum
 └── js/
     ├── iller.js      81 ilin koordinatları ve bölgeleri
+    ├── ikonlar.js    Sitedeki tüm SVG simgeler
     ├── aqi.js        Seviyeler, kirleticiler ve yardımcı fonksiyonlar
     ├── api.js        Open-Meteo'dan veri çekme
     ├── grafik.js     Ortak grafik ayarları ve eklentileri

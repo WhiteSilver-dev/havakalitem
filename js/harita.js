@@ -159,7 +159,7 @@ const Harita = {
           const k = App.durum.turkiye?.find(x => x.il.plaka === il.plaka);
           const v = k ? this.deger(k) : null;
           const s = seviye(v);
-          return `<strong>${il.ad}</strong><br>${s.emoji} ${s.ad} · ${fmt(v)}`;
+          return `<strong>${il.ad}</strong><br><span class="ik-satir">${ikon(s.ikon)} ${s.ad} · ${fmt(v)}</span>`;
         }, { sticky: true, direction: 'top', offset: [0, -8] });
       },
     }).addTo(this.harita);
@@ -215,14 +215,14 @@ const Harita = {
       const s = seviye(v);
       const secili = k.il.plaka === this.seciliPlaka ? ' secili' : '';
       const favori = favoriler.includes(k.il.plaka) ? ' favori' : '';
-      const ikon = L.divIcon({
+      const isaretIkonu = L.divIcon({
         className: 'isaret-sarici',
         html: `<div class="isaret${secili}${favori}" style="--r:${s.renk};--y:${s.yazi}">${fmt(v)}</div>`,
         iconSize: [30, 30],
         iconAnchor: [15, 15],
       });
-      L.marker([k.il.lat, k.il.lon], { icon: ikon, riseOnHover: true, alt: `${k.il.ad}: ${s.ad}` })
-        .bindTooltip(`<strong>${k.il.ad}</strong><br>${s.emoji} ${s.ad} · ${fmt(v)}`, { direction: 'top', offset: [0, -14] })
+      L.marker([k.il.lat, k.il.lon], { icon: isaretIkonu, riseOnHover: true, alt: `${k.il.ad}: ${s.ad}` })
+        .bindTooltip(`<strong>${k.il.ad}</strong><br><span class="ik-satir">${ikon(s.ikon)} ${s.ad} · ${fmt(v)}</span>`, { direction: 'top', offset: [0, -14] })
         .on('click', () => this.detayGoster(k.il))
         .addTo(this.katman);
     }
@@ -255,7 +255,7 @@ const Harita = {
       });
       this.miniGrafik(d);
     } catch (e) {
-      panel.innerHTML = `<div class="bos">⚠️ ${il.ad} verisi alınamadı.<br><small>${e.message}</small></div>`;
+      panel.innerHTML = `<div class="bos"><div class="bos-ikon">${ikon('uyari')}</div>${il.ad} verisi alınamadı.<br><small>${e.message}</small></div>`;
     }
   },
 
@@ -266,7 +266,7 @@ const Harita = {
   },
 
   bosPanel() {
-    return `<div class="bos"><div class="bos-ikon">👆</div>Detaylı bilgi için haritadan bir ile tıkla.</div>`;
+    return `<div class="bos"><div class="bos-ikon">${ikon('tikla')}</div>Detaylı bilgi için haritadan bir ile tıkla.</div>`;
   },
 
   kirleticiHtml(k, simdi, baskin) {
@@ -291,17 +291,17 @@ const Harita = {
           <div class="k-ad"><strong>${m.kisa}${k === baskin ? ' <span class="baskin-etiket">ana kirletici</span>' : ''}</strong><small>${m.ad}</small></div>
           <div class="k-cubuk"><span style="width:${genislik}%;background:${renk}"></span></div>
           <div class="k-deger">${fmt(v, 1)} <small>µg/m³</small>${dsoNotu}</div>
-          <span class="k-ok" aria-hidden="true">›</span>
+          <span class="k-ok" aria-hidden="true">${ikon('ok')}</span>
         </summary>
         <div class="k-aciklama">
           ${seviyeHap ? `<p class="k-seviye">Şu anki seviye: ${seviyeHap}</p>` : ''}
-          <h4>🔎 Nedir?</h4>
+          <h4>${ikon('ara')} Nedir?</h4>
           <p>${a.nedir}</p>
-          <h4>🏭 Nereden gelir?</h4>
+          <h4>${ikon('fabrika')} Nereden gelir?</h4>
           <ul>${a.kaynaklar.map(x => `<li>${x}</li>`).join('')}</ul>
-          <h4>🫁 Sağlığa etkisi</h4>
+          <h4>${ikon('nabiz')} Sağlığa etkisi</h4>
           <p>${a.etki}</p>
-          <h4>✅ Ne yapmalı?</h4>
+          <h4>${ikon('kalkan')} Ne yapmalı?</h4>
           <p>${a.oneri}</p>
           <p class="k-dso">DSÖ günlük rehber değeri: <b>${fmt(m.dso)} µg/m³</b></p>
         </div>
@@ -326,10 +326,10 @@ const Harita = {
           <h2>${il.ad}</h2>
           <p class="alt">${il.bolge} Bölgesi · Saat ${saatYaz(simdi.time)}</p>
           <button class="favori-btn${favoriMi ? ' aktif' : ''}" data-eylem="favori" title="${favoriMi ? 'Favorilerden çıkar' : 'Favorilere ekle'}">
-            ${favoriMi ? '★ Favorilerde' : '☆ Favorilere ekle'}
+            ${favoriMi ? ikon('yildiz', 'dolu') + ' Favorilerde' : ikon('yildiz') + ' Favorilere ekle'}
           </button>
         </div>
-        <button class="ikon-btn kucuk" data-eylem="kapat" title="Kapat" aria-label="Kapat">✕</button>
+        <button class="ikon-btn kucuk" data-eylem="kapat" title="Kapat" aria-label="Kapat">${ikon('kapat')}</button>
       </div>
       <p class="favori-uyari" hidden>En fazla ${Favoriler.EN_FAZLA} favori seçebilirsin. Önce favorilerden birini çıkar.</p>
       <div class="detay-ozet">
@@ -337,7 +337,7 @@ const Harita = {
           <span>${fmt(simdi.european_aqi)}</span><small>AQI</small>
         </div>
         <div>
-          <div class="seviye-ad">${s.emoji} ${s.ad}</div>
+          <div class="seviye-ad">${ikon(s.ikon)} ${s.ad}</div>
           <div class="alt">Bugün en düşük <b>${fmt(minV)}</b> (${minSaat}), en yüksek <b>${fmt(maxV)}</b> (${maxSaat})</div>
           ${baskin ? `<div class="alt">Ana kirletici: <b>${KIRLETICILER[baskin].kisa}</b> (${KIRLETICILER[baskin].ad.toLocaleLowerCase('tr-TR')})</div>` : ''}
         </div>
@@ -346,12 +346,12 @@ const Harita = {
       <p class="k-yardim">Ayrıntı için bir kirleticiye dokun. <b>µg/m³</b>: bir metreküp havadaki kirletici miktarı (mikrogram).
         <b>DSÖ sınırı</b>: Dünya Sağlık Örgütü'nün sağlık için önerdiği günlük üst değer.</p>
       <div class="kirleticiler">${KIRLETICI_ANAHTARLARI.map(k => this.kirleticiHtml(k, simdi, baskin)).join('')}</div>
-      ${simdi.dust > 20 ? `<p class="not">🏜️ Çöl tozu: <b>${fmt(simdi.dust)} µg/m³</b></p>` : ''}
+      ${simdi.dust > 20 ? `<p class="not">${ikon('toz')} Çöl tozu: <b>${fmt(simdi.dust)} µg/m³</b></p>` : ''}
       <h3 class="ara-baslik">Bugün saat saat</h3>
       <div class="mini-grafik"><canvas id="mini-grafik"></canvas></div>
       <div class="detay-butonlar">
-        ${sehrimMi ? '<span class="rozet-sehrim">📍 Şehrin</span>' : '<button class="btn" data-eylem="sehrim">📍 Şehrim yap</button>'}
-        <button class="btn birincil" data-eylem="tahmin">📈 5 günlük tahmin</button>
+        ${sehrimMi ? `<span class="rozet-sehrim">${ikon('konum')} Şehrin</span>` : `<button class="btn" data-eylem="sehrim">${ikon('konum')} Şehrim yap</button>`}
+        <button class="btn birincil" data-eylem="tahmin">${ikon('grafik')} 5 günlük tahmin</button>
       </div>`;
   },
 

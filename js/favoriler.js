@@ -36,10 +36,10 @@ const Favoriler = {
     const kutu = document.getElementById('favori-cubugu');
     const l = this.liste();
     if (!l.length) {
-      kutu.innerHTML = `<span class="favori-ipucu">⭐ Favori il eklemek için haritadan bir ile tıkla, sonra <b>☆ Favorilere ekle</b> butonuna bas (en fazla 3).</span>`;
+      kutu.innerHTML = `<span class="favori-ipucu">${ikon('yildiz')} Favori il eklemek için haritadan bir ile tıkla, sonra <b>Favorilere ekle</b> butonuna bas (en fazla 3).</span>`;
       return;
     }
-    kutu.innerHTML = `<span class="favori-baslik">⭐ Favorilerim</span>` + l.map(p => {
+    kutu.innerHTML = `<span class="favori-baslik">${ikon('yildiz', 'dolu')} Favorilerim</span>` + l.map(p => {
       const il = ILLER.find(i => i.plaka === p);
       const k = turkiye?.find(x => x.il.plaka === p);
       const v = k ? Harita.deger(k) : null;

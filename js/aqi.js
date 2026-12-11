@@ -2,15 +2,15 @@
 
 // Avrupa Hava Kalitesi Endeksi (EAQI) seviyeleri. Renkler Avrupa Çevre Ajansı skalasından.
 const SEVIYELER = [
-  { sinir: 20,       ad: 'İyi',        renk: '#50f0e6', yazi: '#053b37', emoji: '😊' },
-  { sinir: 40,       ad: 'Makul',      renk: '#50ccaa', yazi: '#04352a', emoji: '🙂' },
-  { sinir: 60,       ad: 'Orta',       renk: '#f0e641', yazi: '#3a3500', emoji: '😐' },
-  { sinir: 80,       ad: 'Kötü',       renk: '#ff5050', yazi: '#ffffff', emoji: '😷' },
-  { sinir: 100,      ad: 'Çok Kötü',   renk: '#960032', yazi: '#ffffff', emoji: '🤢' },
-  { sinir: Infinity, ad: 'Aşırı Kötü', renk: '#7d2181', yazi: '#ffffff', emoji: '🚨' },
+  { sinir: 20,       ad: 'İyi',        renk: '#50f0e6', yazi: '#053b37', ikon: 'seviye0' },
+  { sinir: 40,       ad: 'Makul',      renk: '#50ccaa', yazi: '#04352a', ikon: 'seviye1' },
+  { sinir: 60,       ad: 'Orta',       renk: '#f0e641', yazi: '#3a3500', ikon: 'seviye2' },
+  { sinir: 80,       ad: 'Kötü',       renk: '#ff5050', yazi: '#ffffff', ikon: 'seviye3' },
+  { sinir: 100,      ad: 'Çok Kötü',   renk: '#960032', yazi: '#ffffff', ikon: 'seviye4' },
+  { sinir: Infinity, ad: 'Aşırı Kötü', renk: '#7d2181', yazi: '#ffffff', ikon: 'seviye5' },
 ];
 
-const VERI_YOK = { ad: 'Veri yok', renk: '#9aa3ad', yazi: '#ffffff', emoji: '❔', indeks: -1 };
+const VERI_YOK = { ad: 'Veri yok', renk: '#9aa3ad', yazi: '#ffffff', ikon: 'bilinmiyor', indeks: -1 };
 
 function seviye(deger) {
   if (deger == null || Number.isNaN(deger)) return VERI_YOK;

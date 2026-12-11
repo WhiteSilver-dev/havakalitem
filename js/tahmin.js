@@ -36,7 +36,7 @@ const Tahmin = {
           <strong>${gunAdi(g.tarih, bugun)}</strong>
           <small>${kisaTarih(g.tarih)}</small>
         </div>
-        <div class="gun-emoji">${s.emoji}</div>
+        <div class="gun-emoji">${ikon(s.ikon)}</div>
         <div class="gun-seviye">${s.ad}</div>
         <div class="gun-deger">Ort. <b>${fmt(ort)}</b></div>
         <div class="gun-aralik">
@@ -54,8 +54,8 @@ const Tahmin = {
       .map(([k, ad]) => `<button class="cip${k === this.secim ? ' aktif' : ''}" data-k="${k}">${ad}</button>`).join('');
     const m = KIRLETICILER[this.secim];
     document.getElementById('cip-aciklama').innerHTML = this.secim === 'european_aqi'
-      ? '💡 <b>AQI (Hava Kalitesi Endeksi)</b>: Tüm kirleticileri tek bir sayıda özetler. 0–20 iyi, 60 üzeri kötü. Kirleticileri ayrı ayrı görmek için yukarıdan seç.'
-      : `💡 <b>${m.kisa} (${m.ad})</b>: ${KIRLETICI_ACIKLAMALARI[this.secim].nedir} Kesikli kırmızı çizgi, DSÖ'nün önerdiği günlük üst sınır.`;
+      ? ikon('bilgi') + ' <b>AQI (Hava Kalitesi Endeksi)</b>: Tüm kirleticileri tek bir sayıda özetler. 0–20 iyi, 60 üzeri kötü. Kirleticileri ayrı ayrı görmek için yukarıdan seç.'
+      : `<span>${ikon('bilgi')}</span> <b>${m.kisa} (${m.ad})</b>: ${KIRLETICI_ACIKLAMALARI[this.secim].nedir} Kesikli kırmızı çizgi, DSÖ'nün önerdiği günlük üst sınır.`;
     kutu.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
       this.secim = b.dataset.k;
       this.cipler(d);

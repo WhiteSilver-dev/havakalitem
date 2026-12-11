@@ -77,7 +77,7 @@ const App = {
     const zorunlu = document.documentElement.dataset.theme;
     const koyu = zorunlu ? zorunlu === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.dataset.temaEtkin = koyu ? 'koyu' : 'acik';
-    document.getElementById('tema').textContent = koyu ? '☀️' : '🌙';
+    document.getElementById('tema').innerHTML = ikon(koyu ? 'gunes' : 'ay');
   },
 
   temaDegisti() {
@@ -108,7 +108,7 @@ const App = {
     const secenek = i => `<option value="${i.plaka}">${i.ad}</option>`;
     const favoriler = Favoriler.liste().map(p => ILLER.find(i => i.plaka === p));
     secici.innerHTML = favoriler.length
-      ? `<optgroup label="⭐ Favoriler">${favoriler.map(secenek).join('')}</optgroup>`
+      ? `<optgroup label="★ Favoriler">${favoriler.map(secenek).join('')}</optgroup>`
         + `<optgroup label="Tüm iller">${sirali.map(secenek).join('')}</optgroup>`
       : sirali.map(secenek).join('');
     secici.value = this.durum.seciliIl.plaka;
@@ -213,7 +213,7 @@ const App = {
     if (!tur) { kutu.hidden = true; kutu.innerHTML = ''; return; }
     kutu.hidden = false;
     kutu.className = `durum ${tur}`;
-    kutu.innerHTML = (tur === 'yukleniyor' ? '<span class="donen"></span>' : '⚠️ ')
+    kutu.innerHTML = (tur === 'yukleniyor' ? '<span class="donen"></span>' : ikon('uyari'))
       + `<span>${metin}</span>`
       + (tekrarDene ? '<button class="btn kucuk" id="tekrar">Tekrar dene</button>' : '');
     if (tekrarDene) document.getElementById('tekrar').addEventListener('click', () => this.yukle(true));

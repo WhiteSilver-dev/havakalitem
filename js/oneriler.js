@@ -13,7 +13,7 @@ const ANA_MESAJLAR = [
 
 // Her kart için 6 seviyeye karşılık gelen [durum, metin] çiftleri.
 const TAVSIYELER = [
-  { ikon: '🪟', baslik: 'Pencereler', seviyeler: [
+  { ikon: 'pencere', baslik: 'Pencereler', seviyeler: [
     ['iyi', 'Pencereleri açıp evi bol bol havalandırabilirsin.'],
     ['iyi', 'Evi havalandırmak için uygun bir zaman.'],
     ['dikkat', 'Kısa süreli (5–10 dk) havalandır. Mümkünse havanın en temiz olduğu saati bekle.'],
@@ -21,7 +21,7 @@ const TAVSIYELER = [
     ['kacin', 'Pencereleri sıkıca kapat, kapı altlarındaki boşluklara dikkat et.'],
     ['kacin', 'Pencere ve kapıları kapalı tut. Dış havayı içeri almaktan kaçın.'],
   ] },
-  { ikon: '🏃', baslik: 'Dışarıda spor', seviyeler: [
+  { ikon: 'bisiklet', baslik: 'Dışarıda spor', seviyeler: [
     ['iyi', 'Koşu, bisiklet, yürüyüş… her şey için ideal.'],
     ['iyi', 'Dış mekan sporu için uygun.'],
     ['dikkat', 'Hafif ya da orta tempoda yap. Astım veya kalp rahatsızlığın varsa yoğun egzersizi azalt.'],
@@ -29,7 +29,7 @@ const TAVSIYELER = [
     ['kacin', 'Dışarıda spor yapma, kapalı alanı tercih et.'],
     ['kacin', 'Her türlü dış mekan egzersizinden kaçın.'],
   ] },
-  { ikon: '😷', baslik: 'Maske', seviyeler: [
+  { ikon: 'maske', baslik: 'Maske', seviyeler: [
     ['iyi', 'Maskeye gerek yok.'],
     ['iyi', 'Maskeye gerek yok.'],
     ['dikkat', 'Genelde gerek yok. Hassas gruptaysan ve uzun süre dışarıda kalacaksan FFP2 maske düşünebilirsin.'],
@@ -37,7 +37,7 @@ const TAVSIYELER = [
     ['kacin', 'Dışarı çıkarken mutlaka FFP2/N95 maske tak.'],
     ['kacin', 'Dışarı çıkmak zorundaysan FFP2/N95 maske tak ve süreyi en aza indir.'],
   ] },
-  { ikon: '👵', baslik: 'Çocuklar, yaşlılar ve hassas gruplar', seviyeler: [
+  { ikon: 'insanlar', baslik: 'Çocuklar, yaşlılar ve hassas gruplar', seviyeler: [
     ['iyi', 'Herkes için güvenli.'],
     ['iyi', 'Kirliliğe çok duyarlı olanlar belirtilere dikkat etsin.'],
     ['dikkat', 'Uzun süreli dış aktiviteleri azaltın. Astım ilacınızı yanınızda taşıyın.'],
@@ -45,7 +45,7 @@ const TAVSIYELER = [
     ['kacin', 'İçeride kalın. Nefes darlığı veya göğüs ağrısı olursa doktora başvurun.'],
     ['kacin', 'Kesinlikle içeride kalın. Belirtiler ağırlaşırsa 112\'yi arayın.'],
   ] },
-  { ikon: '🏠', baslik: 'Ev içi', seviyeler: [
+  { ikon: 'ev', baslik: 'Ev içi', seviyeler: [
     ['iyi', 'Yemek pişirdikten ve temizlik yaptıktan sonra mutlaka havalandır.'],
     ['iyi', 'Ev içi hava için düzenli havalandırma yeterli.'],
     ['dikkat', 'Mum veya tütsü yakma, içeride sigara içilmesin.'],
@@ -53,7 +53,7 @@ const TAVSIYELER = [
     ['kacin', 'Hava temizleyiciyi sürekli çalıştır. İçeride kesinlikle sigara içilmesin.'],
     ['kacin', 'Bir odayı "temiz oda" yap: kapısını kapalı tut ve hava temizleyiciyi orada çalıştır.'],
   ] },
-  { ikon: '🚗', baslik: 'Ulaşım ve ısınma', seviyeler: [
+  { ikon: 'araba', baslik: 'Ulaşım ve ısınma', seviyeler: [
     ['iyi', 'Yürümek veya bisiklete binmek için güzel bir gün.'],
     ['iyi', 'Kısa mesafeleri yürüyerek geçebilirsin.'],
     ['dikkat', 'Yoğun trafikli ana caddeler yerine ara sokaklardan yürü.'],
@@ -64,9 +64,9 @@ const TAVSIYELER = [
 ];
 
 const DURUMLAR = {
-  iyi:    { etiket: 'Uygun',   ikon: '✅' },
-  dikkat: { etiket: 'Dikkat',  ikon: '⚠️' },
-  kacin:  { etiket: 'Kaçın',   ikon: '⛔' },
+  iyi:    { etiket: 'Uygun',   ikon: 'onay' },
+  dikkat: { etiket: 'Dikkat',  ikon: 'uyari' },
+  kacin:  { etiket: 'Kaçın',   ikon: 'yasak' },
 };
 
 const KIRLETICI_NOTLARI = {
@@ -99,20 +99,20 @@ const Oneriler = {
       return `
         <div class="oneri-karti ${durum}">
           <div class="oneri-ust">
-            <span class="oneri-ikon">${t.ikon}</span>
+            <span class="oneri-ikon">${ikon(t.ikon)}</span>
             <h3>${t.baslik}</h3>
-            <span class="rozet ${durum}">${dd.ikon} ${dd.etiket}</span>
+            <span class="rozet ${durum}">${ikon(dd.ikon)} ${dd.etiket}</span>
           </div>
           <p>${metin}</p>
         </div>`;
     }).join('');
 
-    const pencereSatiri = (p, etiket, ikon) => {
+    const pencereSatiri = (p, etiket, ad, sinif) => {
       if (!p) return '';
       const ps = seviye(p.ort);
       return `
         <div class="pencere">
-          <span class="pencere-ikon">${ikon}</span>
+          <span class="pencere-ikon ${sinif}">${ikon(ad)}</span>
           <div>
             <div class="alt">${etiket}</div>
             <strong>${gunAdi(saatlik.time[p.bas].slice(0, 10), simdi.time.slice(0, 10))} ${saatYaz(saatlik.time[p.bas])}–${saatYaz(saatlik.time[p.son - 1]).slice(0, 2)}:59</strong>
@@ -123,21 +123,21 @@ const Oneriler = {
 
     const ozelUyarilar = [];
     if (baskin && KIRLETICI_NOTLARI[baskin] && sv >= 1) {
-      ozelUyarilar.push({ ikon: '🔬', baslik: `Ana kirletici: ${KIRLETICILER[baskin].kisa}`, metin: KIRLETICI_NOTLARI[baskin] });
+      ozelUyarilar.push({ ikon: 'deney', baslik: `Ana kirletici: ${KIRLETICILER[baskin].kisa}`, metin: KIRLETICI_NOTLARI[baskin] });
     }
     if (simdi.dust > 50) {
-      ozelUyarilar.push({ ikon: '🏜️', baslik: 'Çöl tozu taşınımı', metin: `Havada ${fmt(simdi.dust)} µg/m³ çöl tozu var. Toz alerjin varsa dışarıda maske tak. Arabanı yıkatmak için de birkaç gün beklemek iyi olur.` });
+      ozelUyarilar.push({ ikon: 'toz', baslik: 'Çöl tozu taşınımı', metin: `Havada ${fmt(simdi.dust)} µg/m³ çöl tozu var. Toz alerjin varsa dışarıda maske tak. Arabanı yıkatmak için de birkaç gün beklemek iyi olur.` });
     }
     if (simdi.carbon_monoxide > 4000) {
-      ozelUyarilar.push({ ikon: '🔥', baslik: 'Karbonmonoksit yüksek', metin: 'Soba ve şofben kullanıyorsan bacanın çektiğinden ve ortamın havalandığından emin ol. CO kokusuz ve renksizdir. Evde CO dedektörü kullanmanı öneririz.' });
+      ozelUyarilar.push({ ikon: 'alev', baslik: 'Karbonmonoksit yüksek', metin: 'Soba ve şofben kullanıyorsan bacanın çektiğinden ve ortamın havalandığından emin ol. CO kokusuz ve renksizdir. Evde CO dedektörü kullanmanı öneririz.' });
     }
     if (trend.tur === 'kotu' && sv <= 2) {
-      ozelUyarilar.push({ ikon: '📈', baslik: 'Hava kötüleşiyor', metin: `Önümüzdeki 24 saatte hava kalitesinin düşmesi bekleniyor. Dışarıdaki işlerini ${enTemiz ? 'en temiz zaman aralığına' : 'erken saatlere'} planla.` });
+      ozelUyarilar.push({ ikon: 'yukselis', baslik: 'Hava kötüleşiyor', metin: `Önümüzdeki 24 saatte hava kalitesinin düşmesi bekleniyor. Dışarıdaki işlerini ${enTemiz ? 'en temiz zaman aralığına' : 'erken saatlere'} planla.` });
     }
 
     document.getElementById('oneriler-icerik').innerHTML = `
       <div class="kahraman" style="--r:${s.renk};--y:${s.yazi}">
-        <div class="kahraman-emoji">${s.emoji}</div>
+        <div class="kahraman-emoji">${ikon(s.ikon)}</div>
         <div class="kahraman-metin">
           <div class="kahraman-ust">${il.ad} · Saat ${saatYaz(simdi.time)}</div>
           <h2>Hava şu an <u>${s.ad.toLocaleLowerCase('tr-TR')}</u></h2>
@@ -148,19 +148,19 @@ const Oneriler = {
 
       <div class="iki-sutun">
         <div class="panel">
-          <h2>⏰ Önümüzdeki 24 saat</h2>
+          <h2 class="ik-baslik">${ikon('saat')} Önümüzdeki 24 saat</h2>
           <p class="alt">Önümüzdeki saatlerde hava kalitesi ${trend.metin} gibi görünüyor ${trend.ok}</p>
-          ${pencereSatiri(enTemiz, 'Dışarı çıkmak için en iyi zaman', '🟢')}
-          ${pencereSatiri(enKirli, 'Kaçınman gereken zaman', '🔴')}
+          ${pencereSatiri(enTemiz, 'Dışarı çıkmak için en iyi zaman', 'onay', 'iyi')}
+          ${pencereSatiri(enKirli, 'Kaçınman gereken zaman', 'yasak', 'kacin')}
           ${this.zamanSeridi(saatlik, ni, son)}
         </div>
         <div class="panel">
-          <h2>📣 Özel uyarılar</h2>
+          <h2 class="ik-baslik">${ikon('megafon')} Özel uyarılar</h2>
           ${ozelUyarilar.length ? ozelUyarilar.map(u => `
             <div class="ozel-uyari">
-              <span>${u.ikon}</span>
+              <span>${ikon(u.ikon)}</span>
               <div><strong>${u.baslik}</strong><p>${u.metin}</p></div>
-            </div>`).join('') : '<p class="alt">Şu an için özel bir uyarı yok. 🎉</p>'}
+            </div>`).join('') : '<p class="alt">Şu an için özel bir uyarı yok.</p>'}
         </div>
       </div>
 
