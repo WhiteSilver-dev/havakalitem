@@ -91,7 +91,7 @@ const Tahmin = {
       veriSetleri.push({
         label: `DSÖ rehber değeri (${fmt(m.dso)})`,
         data: degerler.map(() => m.dso),
-        borderColor: '#ff5050',
+        borderColor: '#dc2626',
         borderDash: [6, 5],
         borderWidth: 1.5,
         pointRadius: 0,

@@ -1,50 +1,50 @@
 /* ================= Renkler ve tema ================= */
 :root {
-  --bg: #f3f6f8;
+  --bg: #f4f6f9;
   --yuzey: #ffffff;
-  --yuzey2: #eef2f5;
-  --metin: #15212b;
-  --soluk: #5a6875;
-  --cizgi: #dbe2e8;
-  --vurgu: #0f8b8d;
+  --yuzey2: #f1f4f8;
+  --metin: #0f172a;
+  --soluk: #64748b;
+  --cizgi: #e2e8f0;
+  --vurgu: #1d4ed8;
   --vurgu-yazi: #ffffff;
-  --iyi: #1f9d6b;
-  --dikkat: #c98a00;
-  --kacin: #d93b3b;
-  --golge: 0 1px 2px rgba(16, 32, 48, .05), 0 6px 20px rgba(16, 32, 48, .06);
+  --iyi: #15803d;
+  --dikkat: #b45309;
+  --kacin: #dc2626;
+  --golge: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 16px rgba(15, 23, 42, .06);
   --yaricap: 16px;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d1318;
-    --yuzey: #151d24;
-    --yuzey2: #1c2630;
-    --metin: #e5edf3;
-    --soluk: #93a3b1;
-    --cizgi: #283541;
-    --vurgu: #3cc6c0;
-    --vurgu-yazi: #062a29;
-    --iyi: #3fcf95;
-    --dikkat: #f0b429;
-    --kacin: #ff6b6b;
+    --bg: #0b1120;
+    --yuzey: #111a2b;
+    --yuzey2: #182338;
+    --metin: #e2e8f0;
+    --soluk: #94a3b8;
+    --cizgi: #23314a;
+    --vurgu: #60a5fa;
+    --vurgu-yazi: #0b1120;
+    --iyi: #4ade80;
+    --dikkat: #fbbf24;
+    --kacin: #f87171;
     --golge: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0d1318;
-  --yuzey: #151d24;
-  --yuzey2: #1c2630;
-  --metin: #e5edf3;
-  --soluk: #93a3b1;
-  --cizgi: #283541;
-  --vurgu: #3cc6c0;
-  --vurgu-yazi: #062a29;
-  --iyi: #3fcf95;
-  --dikkat: #f0b429;
-  --kacin: #ff6b6b;
+  --bg: #0b1120;
+  --yuzey: #111a2b;
+  --yuzey2: #182338;
+  --metin: #e2e8f0;
+  --soluk: #94a3b8;
+  --cizgi: #23314a;
+  --vurgu: #60a5fa;
+  --vurgu-yazi: #0b1120;
+  --iyi: #4ade80;
+  --dikkat: #fbbf24;
+  --kacin: #f87171;
   --golge: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
   color-scheme: dark;
 }
@@ -88,8 +88,8 @@ button { font: inherit; color: inherit; }
 .logo-ikon {
   width: 36px; height: 36px; border-radius: 11px; flex: none;
   display: grid; place-items: center; font-size: 1.3rem;
-  background: linear-gradient(135deg, #14a5a7, #0b6f71); color: #fff;
-  box-shadow: 0 3px 10px rgba(15, 139, 141, .35);
+  background: linear-gradient(135deg, #3b82f6, #1e3a8a); color: #fff;
+  box-shadow: 0 3px 10px rgba(29, 78, 216, .35);
 }
 .logo-metin { display: flex; flex-direction: column; line-height: 1.1; }
 .slogan {
